@@ -1,24 +1,62 @@
 (() => {
-  // Keep the page available offline when it is hosted over HTTPS.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // The letter opens first, just like a little envelope delivered to Ayra.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const intro = document.getElementById('letter-intro');
+  const envelope = document.getElementById('opening-envelope');
+  const openLetterButton = document.getElementById('open-letter');
+
+  if (intro && envelope && openLetterButton) {
+    document.body.classList.add('intro-active');
+    openLetterButton.addEventListener('click', () => {
+      if (openLetterButton.disabled) return;
+      openLetterButton.disabled = true;
+      openLetterButton.textContent = 'A little love, coming right up…';
+      envelope.classList.add('is-open');
+      intro.classList.add('is-opening');
+      window.setTimeout(() => {
+        intro.classList.add('is-leaving');
+        document.body.classList.remove('intro-active');
+        window.setTimeout(() => {
+          intro.hidden = true;
+          intro.setAttribute('aria-hidden', 'true');
+          intro.remove();
+        }, 850);
+      }, reduceMotion ? 80 : 1250);
     });
   }
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const heartsLayer = document.querySelector('.floating-hearts');
+  // Soft reveal animations as each part of the story enters the screen.
+  const revealTargets = document.querySelectorAll(
+    '.hero-copy, .hero-art, .letter-section .letter-layout, .section-heading, .timeline-item, .aiza-note, .proposal-content, .footer'
+  );
+  revealTargets.forEach((element) => element.classList.add('reveal-item'));
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+    revealTargets.forEach((element) => revealObserver.observe(element));
+  } else {
+    revealTargets.forEach((element) => element.classList.add('is-visible'));
+  }
 
+  // Floating hearts and petals, kept light for Android phones.
+  const heartsLayer = document.querySelector('.floating-hearts');
   if (heartsLayer && !reduceMotion) {
-    const symbols = ['♡', '♥', '✧'];
-    for (let i = 0; i < 9; i += 1) {
+    const symbols = ['♡', '♥', '✧', '✿', '❀'];
+    const count = window.matchMedia('(max-width: 600px)').matches ? 6 : 11;
+    for (let i = 0; i < count; i += 1) {
       const heart = document.createElement('span');
       heart.className = 'ambient-heart';
       heart.textContent = symbols[i % symbols.length];
-      heart.style.left = `${5 + Math.random() * 90}%`;
-      heart.style.animationDelay = `${Math.random() * 12}s`;
-      heart.style.animationDuration = `${13 + Math.random() * 9}s`;
-      heart.style.fontSize = `${12 + Math.random() * 13}px`;
+      heart.style.left = (5 + Math.random() * 90) + '%';
+      heart.style.animationDelay = (Math.random() * 12) + 's';
+      heart.style.animationDuration = (15 + Math.random() * 10) + 's';
+      heart.style.fontSize = (12 + Math.random() * 13) + 'px';
       heartsLayer.appendChild(heart);
     }
   }
@@ -28,11 +66,22 @@
   const actions = document.getElementById('proposal-actions');
   const nudge = document.getElementById('proposal-nudge');
   const response = document.getElementById('proposal-response');
-
   if (!yesButton || !noButton || !actions || !nudge || !response) return;
 
   let dodgeCount = 0;
   let accepted = false;
+
+  function showNiceTry() {
+    const rect = noButton.getBoundingClientRect();
+    const bubble = document.createElement('span');
+    bubble.className = 'nice-try-float';
+    bubble.textContent = 'Nice try! 😂';
+    bubble.setAttribute('aria-hidden', 'true');
+    bubble.style.left = Math.min(window.innerWidth - 132, Math.max(8, rect.left + rect.width / 2 - 48)) + 'px';
+    bubble.style.top = Math.max(8, rect.top - 38) + 'px';
+    document.body.appendChild(bubble);
+    window.setTimeout(() => bubble.remove(), 1450);
+  }
 
   function teaseNoButton(event) {
     if (accepted) return;
@@ -43,25 +92,22 @@
 
     actions.classList.add('is-teasing');
     noButton.classList.add('is-running');
-    noButton.textContent = '😂 Nice try!';
+    // The button keeps saying No. The playful "Nice try!" floats separately.
+    noButton.textContent = 'No 🤍';
     nudge.hidden = false;
-    nudge.textContent = dodgeCount % 2 === 0
-      ? '😂 Hehe, think again from the heart, Ayra! 💗'
-      : 'You almost caught me! 😂 Give that heart another thought. 💞';
+    nudge.textContent = 'Think again from the heart, Ayra! 💗';
 
     const maxLeft = Math.max(0, actions.clientWidth - noButton.offsetWidth);
     const maxTop = Math.max(0, actions.clientHeight - noButton.offsetHeight);
     const yesRect = yesButton.getBoundingClientRect();
     const parentRect = actions.getBoundingClientRect();
     const corners = [
-      { left: 3, top: 3 },
-      { left: maxLeft - 3, top: 3 },
-      { left: 3, top: maxTop - 3 },
-      { left: maxLeft - 3, top: maxTop - 3 }
+      { left: 4, top: 4 },
+      { left: maxLeft - 4, top: 4 },
+      { left: 4, top: maxTop - 4 },
+      { left: maxLeft - 4, top: maxTop - 4 }
     ];
 
-    // Cycle through the corners so the button stays inside the proposal card.
-    // Choose a spot that does not cover the Yes button.
     let chosen = corners[dodgeCount % corners.length];
     for (let i = 0; i < corners.length; i += 1) {
       const candidate = corners[(dodgeCount + i) % corners.length];
@@ -83,28 +129,35 @@
       }
     }
 
-    noButton.style.left = `${Math.max(0, chosen.left)}px`;
-    noButton.style.top = `${Math.max(0, chosen.top)}px`;
+    noButton.style.left = Math.max(0, chosen.left) + 'px';
+    noButton.style.top = Math.max(0, chosen.top) + 'px';
     dodgeCount += 1;
+    window.setTimeout(showNiceTry, 190);
   }
 
-  // On mouse, pen, or a phone touch, the playful No button scoots away.
-  noButton.addEventListener('pointerenter', teaseNoButton);
-  noButton.addEventListener('pointerdown', teaseNoButton);
-  noButton.addEventListener('click', teaseNoButton);
+  // Desktop: dodge on approach. Touchscreens: dodge on contact.
+  noButton.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') teaseNoButton(event);
+  });
+  noButton.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse') teaseNoButton(event);
+  });
+  noButton.addEventListener('click', (event) => {
+    if (event.detail === 0) teaseNoButton(event);
+  });
 
   function celebrateHearts() {
     if (reduceMotion) return;
-    for (let i = 0; i < 26; i += 1) {
+    for (let i = 0; i < 34; i += 1) {
       const particle = document.createElement('span');
       particle.className = 'celebration-heart';
-      particle.textContent = ['♥', '♡', '✦', '💗'][i % 4];
-      particle.style.left = `${40 + Math.random() * 20}%`;
-      particle.style.top = `${48 + Math.random() * 8}%`;
-      particle.style.setProperty('--x', `${(Math.random() - 0.5) * 300}px`);
-      particle.style.setProperty('--y', `${-90 - Math.random() * 230}px`);
+      particle.textContent = ['♥', '♡', '✦', '💗', '✧'][i % 5];
+      particle.style.left = (40 + Math.random() * 20) + '%';
+      particle.style.top = (48 + Math.random() * 8) + '%';
+      particle.style.setProperty('--x', ((Math.random() - 0.5) * 340) + 'px');
+      particle.style.setProperty('--y', (-100 - Math.random() * 250) + 'px');
       document.body.appendChild(particle);
-      window.setTimeout(() => particle.remove(), 1600);
+      window.setTimeout(() => particle.remove(), 1700);
     }
   }
 

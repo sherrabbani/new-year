@@ -1,4 +1,4 @@
-const CACHE_NAME = 'for-ayra-2027-v2';
+const CACHE_NAME = 'for-ayra-2027-v3';
 const CORE_FILES = [
   './', './index.html', './styles.css', './script.js', './config.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'

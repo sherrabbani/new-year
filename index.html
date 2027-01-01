@@ -17,8 +17,35 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="script.js" defer></script>
+  <noscript><style>.letter-intro{display:none!important}</style></noscript>
 </head>
 <body>
+  <div class="letter-intro" id="letter-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-glow intro-glow-one" aria-hidden="true"></div>
+    <div class="intro-glow intro-glow-two" aria-hidden="true"></div>
+    <div class="intro-card">
+      <span class="intro-eyebrow">A LITTLE SOMETHING, MADE JUST FOR YOU</span>
+      <h1 id="intro-title">A letter for <em>Ayra.</em></h1>
+      <p class="intro-subtitle">A few memories, a little love, and a whole lot of heart.</p>
+      <div class="envelope-stage" aria-hidden="true">
+        <div class="envelope" id="opening-envelope">
+          <div class="envelope-back"></div>
+          <div class="envelope-letter"><span>To my favourite person</span><strong>Ayra</strong><i>♡</i></div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-seal">♡</div>
+        </div>
+      </div>
+      <button class="intro-open-button" id="open-letter" type="button">
+        <span>Open your letter</span><span class="intro-open-arrow" aria-hidden="true">↗</span>
+      </button>
+      <p class="intro-signoff">Take your time. This one is yours. ✨</p>
+    </div>
+    <span class="intro-floating intro-floating-one" aria-hidden="true">✧</span>
+    <span class="intro-floating intro-floating-two" aria-hidden="true">♡</span>
+    <span class="intro-floating intro-floating-three" aria-hidden="true">✿</span>
+  </div>
+
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
   <div class="floating-hearts" aria-hidden="true"></div>
